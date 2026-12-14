@@ -1,0 +1,142 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UM pipeline v2</title>
+<style>
+:root{
+  --ink:#0b2f4a; --muted:#4a5d6e; --line:#9aa9b6;
+  --in:#eef2f6;  --inB:#7d93a8;
+  --qc:#e8f4ea;  --qcB:#4f9a62;
+  --som:#fbe9ee; --somB:#c4486b;
+  --cn:#fdf3dc;  --cnB:#c9932a;
+  --gl:#e6f0fb;  --glB:#3f7cc0;
+  --dn:#efeafa;  --dnB:#7a5bb5;
+  --cl:#e5f5ef;  --clB:#2f8f6f;
+  --val:#f3f3f3; --valB:#8a8a8a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:#fff;font-family:Inter,"DejaVu Sans",sans-serif;color:var(--ink);padding:34px 40px;position:relative}
+h1{font-size:30px;font-weight:700;letter-spacing:-.2px}
+.sub{font-size:16px;color:var(--muted);margin-top:4px}
+.box{border:2px solid;border-radius:12px;padding:12px 14px;background:#fff}
+.box h3{font-size:17px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.box p,.box li{font-size:14px;line-height:1.4;color:#1d2f3d}
+.box ul{list-style:none}
+.box li{padding-left:12px;position:relative}
+.box li:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;color:#fff;white-space:nowrap}
+.step{font-size:12px;font-weight:700;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.in{background:var(--in);border-color:var(--inB)} .in .step{background:var(--inB)}
+.qc{background:var(--qc);border-color:var(--qcB)} .qc .step{background:var(--qcB)}
+.som{background:var(--som);border-color:var(--somB)} .som .step{background:var(--somB)}
+.cn{background:var(--cn);border-color:var(--cnB)} .cn .step{background:var(--cnB)}
+.gl{background:var(--gl);border-color:var(--glB)} .gl .step{background:var(--glB)}
+.dn{background:var(--dn);border-color:var(--dnB)} .dn .step{background:var(--dnB)}
+.cl{background:var(--cl);border-color:var(--clB)} .cl .step{background:var(--clB)}
+.val{background:var(--val);border-color:var(--valB);border-style:dashed}
+.chain{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.node{background:#fff;border:1px solid rgba(0,0,0,.14);border-radius:7px;padding:6px 10px;font-size:14.5px;line-height:1.28}
+.node b{font-weight:650}
+.node small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.arrow{text-align:center;font-size:13px;line-height:1;color:var(--muted)}
+svg.links{position:absolute;inset:0;pointer-events:none}
+.key{font-size:12px;color:var(--muted)}
+</style></head>
+<body>
+<h1>Uveal melanoma WGS / WES analysis pipeline (v2)</h1>
+<div class="sub">GRCh38 (no-alt analysis set) · GATK 4.6 somatic best practice · identical downstream steps for WGS and WES</div>
+
+<!-- Row 1 -->
+<div style="position:absolute;left:40px;top:118px;width:330px" class="box in" id="inWGS">
+  <h3><span class="step">1</span>WGS input</h3>
+  <ul><li>Novogene BAMs, matched tumour/blood</li><li>2023–25 batch + 2026 batch (26RV)</li><li>T_/B_ naming; uploaded in batches</li></ul>
+</div>
+<div style="position:absolute;left:40px;top:250px;width:330px" class="box in" id="inWES">
+  <h3><span class="step">1</span>WES input</h3>
+  <ul><li>FASTQ → BWA-MEM → MAPQ ≥10 → markdup</li><li>Agilent SureSelect V6 (±100 bp padding)</li><li>Matched, tumour-only and FFPE samples</li></ul>
+</div>
+
+<div style="position:absolute;left:430px;top:118px;width:420px" class="box qc" id="pre">
+  <h3><span class="step">2</span>Pre-flight QC</h3>
+  <ul>
+   <li>Reference/contig and read-group check</li>
+   <li>samtools flagstat/stats · mosdepth depth, breadth, callable bases</li>
+   <li>Pass: tumour ≥30×, normal ≥20×, mapped ≥95% (on-target for WES)</li>
+  </ul>
+</div>
+<div style="position:absolute;left:430px;top:290px;width:420px" class="box qc" id="id">
+  <h3><span class="step">3</span>Sample identity</h3>
+  <ul><li>somalier: tumour ↔ blood match, sex, WGS/WES duplicates · mismatch → tumour-only</li></ul>
+</div>
+
+<!-- Validation rail -->
+<div style="position:absolute;left:1470px;top:118px;width:410px" class="box val" id="val">
+  <h3>Validation (runs the same scripts)</h3>
+  <ul>
+   <li><b>HCC1395 / BL</b> (SEQC2): somatic SNV/indel recall and precision with som.py, downsampled to cohort depth</li>
+   <li>FACETS purity/ploidy vs published HCC1395 values</li>
+   <li>Copy-number calls vs FISH (Cohen's κ)</li>
+  </ul>
+</div>
+
+<!-- Row 2: three analysis arms -->
+<div style="position:absolute;left:40px;top:418px;width:560px;height:404px" class="box som" id="som">
+  <h3><span class="step">4</span>Somatic SNV / indel</h3>
+  <div class="chain">
+    <div class="node"><b>Mutect2</b> + <b>Strelka2</b> tumour vs normal <small>gnomAD germline resource · 1000G PoN · F1R2 counts · Strelka2 uses Manta candidate indels</small></div>
+    <div class="arrow">▼</div>
+    <div class="node"><b>LearnReadOrientationModel</b> + <b>GetPileupSummaries → CalculateContamination</b> <small>FFPE / oxidation artefacts · real per-sample contamination estimate</small></div>
+    <div class="arrow">▼</div>
+    <div class="node"><b>FilterMutectCalls</b> → cohort PoN mask → PASS → <b>consensus</b> <small>tagged "both" if Strelka2 agrees · TMB / signatures / dNdScv use consensus calls</small></div>
+    <div class="arrow">▼</div>
+    <div class="node"><b>bcftools norm</b> → <b>VEP 115</b> → <b>vcf2maf</b> · IGV review of driver calls</div>
+  </div>
+</div>
+
+<div style="position:absolute;left:630px;top:418px;width:500px;height:404px" class="box cn" id="cn">
+  <h3><span class="step">5</span>Copy number</h3>
+  <div class="chain">
+    <div class="node"><b>snp-pileup → FACETS</b> <small>purity, ploidy, allele-specific copy number (tcn / lcn) per segment</small></div>
+    <div class="arrow">▼</div>
+    <div class="node"><b>Arm-level calls</b> (ploidy-relative, % of arm) <small>Monosomy 3 ≥80% loss · isodisomy 3 (CN-LOH) · partial 3 (10–80%) · 8q gain ≥50% · 1p loss · 6p gain · subclonal flag</small></div>
+    <div class="arrow">▼</div>
+    <div class="node"><b>CNVkit</b> (purity-adjusted with FACETS purity) <small>backup calls when FACETS can't fit · plots and heatmap</small></div>
+    <div class="arrow">▼</div>
+    <div class="node"><b>chr3/8q category 1–4</b> · <b>GISTIC2</b> <small>FISH concordance (κ): arm, probe locus, threshold sensitivity</small></div>
+  </div>
+</div>
+
+<div style="position:absolute;left:1160px;top:418px;width:720px;height:404px" class="box dn" id="dn">
+  <h3><span class="step">6</span>Downstream</h3>
+  <div class="chain">
+    <div class="node"><b>TMB</b><small>coding mutations per callable Mb</small></div>
+    <div class="node"><b>Signatures</b><small>SBS96 → COSMIC v3 (MBD4 CpG&gt;TpG)</small></div>
+    <div class="node"><b>dNdScv</b><small>matched pairs, hypermutators excluded</small></div>
+    <div class="node"><b>Candidate genes</b><small>CYSLTR2 · PLCB4 · BRAF/NRAS · TERT prom. · BAP1/MBD4 biallelic</small></div>
+    <div class="node"><b>SVs + MSI</b><small>Manta (WGS) · MSIsensor-pro</small></div>
+  </div>
+</div>
+
+<!-- Row 3 -->
+<div style="position:absolute;left:40px;top:858px;width:1840px" class="box cl" id="cl">
+  <h3><span class="step">7</span>Clinical integration</h3>
+  <p>RVEEH clinical data (age, sex, tumour size, AJCC stage, metastasis, follow-up) joined to copy-number class and BAP1/SF3B1/EIF1AX class ·
+  Kaplan–Meier + log-rank, Cox regression (≤1 covariate) · <b>primary endpoint MFS</b>, secondary OS · WGS + WES pooled, stratified by platform ·
+  positive control: monosomy 3 → shorter MFS</p>
+</div>
+
+<svg class="links" width="1920" height="1080" viewBox="0 0 1920 1080">
+ <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d8b97"/></marker></defs>
+ <g stroke="#7d8b97" stroke-width="2" fill="none">
+  <path d="M370 172 H428" marker-end="url(#a)"/>
+  <path d="M370 305 H398 V190 H428" marker-end="url(#a)"/>
+  <path d="M640 268 V288" marker-end="url(#a)"/>
+  <path d="M640 388 V404 H320 V416" marker-end="url(#a)"/>
+  <path d="M640 404 H880 V416" marker-end="url(#a)"/>
+  <path d="M880 404 H1520 V416" marker-end="url(#a)"/>
+  <path d="M320 822 V856" marker-end="url(#a)"/>
+  <path d="M880 822 V856" marker-end="url(#a)"/>
+  <path d="M1520 822 V856" marker-end="url(#a)"/>
+ </g>
+ <path d="M852 200 H1468" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+ <text x="1160" y="190" font-size="12" fill="#6b6b6b" text-anchor="middle" font-family="Inter">same scripts, known truth sets</text>
+</svg>
+</body></html>
