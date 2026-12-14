@@ -1,0 +1,4 @@
+#patient	tumour_bam	normal_bam	mode	batch
+PATIENT_A	T_PATIENT_A.final.bam	B_PATIENT_A.final.bam	paired	b01
+PATIENT_B	T_PATIENT_B.final.bam	-	tumour_only	b01
+PATIENT_C	-	B_PATIENT_C.final.bam	normal_only	b01

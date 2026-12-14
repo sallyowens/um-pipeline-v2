@@ -1,0 +1,3 @@
+probe	chrom	start	end	measures
+<probe name from datasheet, e.g. centromere 3 probe>	3	<GRCh38 start>	<GRCh38 end>	chr3
+<8q probe>	8	<GRCh38 start>	<GRCh38 end>	8q

@@ -1,0 +1,2 @@
+patient	platform	age	sex	tumour_size_mm	ajcc_stage	mfs_event	mfs_months	os_event	os_months	fish_chr3	fish_8q	bap1_ihc
+EXAMPLE_ID	wgs	<years>	<M/F>	<mm>	<stage>	<0/1>	<months>	<0/1>	<months>	<monosomy/disomy/NA>	<gain/normal/NA>	<expressed/lost/NA>

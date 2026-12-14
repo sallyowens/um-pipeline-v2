@@ -1,0 +1,24 @@
+#gene	tier	hotspot_codons	why
+GNAQ	UM_core	209,183	known UM driver
+GNA11	UM_core	209,183	known UM driver
+CYSLTR2	UM_Gaq_alt	129	UM driver (~3%), mutually exclusive with GNAQ/GNA11
+PLCB4	UM_Gaq_alt	630,642	UM driver (~2%), mutually exclusive with GNAQ/GNA11
+BAP1	UM_core	-	known UM driver
+SF3B1	UM_core	625,666,700	known UM driver
+EIF1AX	UM_core	-	known UM driver (N-terminal)
+SRSF2	UM_core	95	BSE-like spliceosome alternative
+MBD4	UM_core	-	hypermutation (CpG>TpG)
+BRAF	sanity_check	600	if present: question UM diagnosis (cutaneous/conjunctival)
+NRAS	sanity_check	12,13,61	if present: question UM diagnosis
+KRAS	sanity_check	12,13,61	rare
+TP53	sanity_check	-	rare in UM
+TERT	sanity_check	-	promoter hotspots checked separately (non-coding)
+PIK3CA	low_prior	542,545,1047	rare in UM
+AKT1	low_prior	17	rare in UM
+PTEN	cn_check	-	deletion checked in CN data
+CDKN2A	cn_check	-	homozygous deletion checked in CN data
+MYC	cn_check	-	focal amplification beyond 8q arm gain
+ATM	DDR_candidate	-	DNA damage response; tumour suppressor (11q22.3) - biallelic check
+PARP10	DDR_candidate	-	8q24.3; gained in mUM004 (5 copies) - PARP10-high cells depend on ATM
+PRKDC	DDR_candidate	-	DNA-PKcs, 8q11.21; gained in mUM004 - ATM/DNA-PK synthetic lethality
+ATR	DDR_candidate	-	3q23; one copy lost in mUM004 (lost with monosomy 3)
