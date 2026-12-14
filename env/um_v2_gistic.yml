@@ -1,0 +1,7 @@
+# GISTIC2 (MATLAB runtime bundled). If the bioconda build won't install on MeluXina,
+# use the Broad docker image via apptainer instead and change 33_gistic.sh accordingly.
+# conda env create -f env/um_v2_gistic.yml
+name: um_v2_gistic
+channels: [conda-forge, bioconda]
+dependencies:
+  - gistic2

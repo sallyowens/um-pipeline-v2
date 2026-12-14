@@ -1,0 +1,12 @@
+# Manta + hap.py/som.py are python-2.7 tools -> their own env
+# conda env create -f env/um_v2_py2.yml
+# Strelka2 itself runs from Illumina's prebuilt release (setup_software.sh); the conda build segfaulted.
+# libboost=1.85 is needed or Manta's binaries can't find libboost_filesystem.so.1.85.0
+name: um_v2_py2
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=2.7
+  - manta=1.6.0
+  - strelka=2.9.10
+  - libboost=1.85
+  - hap.py

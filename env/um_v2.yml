@@ -1,0 +1,16 @@
+# Core command-line tools. Few version pins on purpose: pinned versions clashed on MeluXina.
+name: um_v2
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - gatk4>=4.6
+  - samtools
+  - bcftools
+  - htslib
+  - bedtools
+  - mosdepth
+  - somalier
+  - msisensor-pro
+  - cnvkit>=0.9.10     # older builds break with pandas 2 (Int64Index)
+  - snp-pileup
+  - multiqc

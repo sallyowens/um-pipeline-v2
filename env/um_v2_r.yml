@@ -1,0 +1,12 @@
+# R analyses: FACETS, copy-number calls, signatures, dNdScv (installed from GitHub by setup_software.sh), survival
+name: um_v2_r
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base>=4.3
+  - r-data.table
+  - r-survival
+  - r-ggplot2
+  - r-remotes
+  - r-facets
+  - bioconductor-mutationalpatterns
+  - bioconductor-bsgenome.hsapiens.ucsc.hg38

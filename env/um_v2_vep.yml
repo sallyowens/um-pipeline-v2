@@ -1,0 +1,9 @@
+# Annotation: VEP (must match the 115 cache). vcf2maf is NOT installed from conda (its package
+# clashes with ensembl-vep while linking); setup_software.sh downloads the script from GitHub instead.
+name: um_v2_vep
+channels: [conda-forge, bioconda]
+dependencies:
+  - ensembl-vep=115
+  - samtools
+  - bcftools
+  - htslib
